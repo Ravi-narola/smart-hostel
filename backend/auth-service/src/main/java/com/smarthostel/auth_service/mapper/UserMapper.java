@@ -8,19 +8,21 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserMapper {
 
+    /** NOTE: password is copied as-is here; the service encodes it. */
     public User toEntity(UserRequest request) {
         return User.builder()
-                .username(request.getUsername())
-                .email(request.getEmail())
+                .username(request.getUsername().trim())
+                .email(request.getEmail().trim().toLowerCase())
                 .password(request.getPassword())
-                .mobileNumber(request.getMobileNumber())
-                .role(request.getRole())
+                .mobileNumber(blankToNull(request.getMobileNumber()))
+                .role(request.getRole().trim().toUpperCase())
                 .enabled(request.getEnabled() != null
                         ? request.getEnabled()
                         : true)
                 .build();
     }
 
+    /** Password is NEVER included. */
     public UserResponse toResponse(User user) {
         return UserResponse.builder()
                 .id(user.getId())
@@ -34,20 +36,7 @@ public class UserMapper {
                 .build();
     }
 
-    public void updateEntity(User user, UserRequest request) {
-        user.setUsername(request.getUsername());
-        user.setEmail(request.getEmail());
-
-        if (request.getPassword() != null &&
-                !request.getPassword().isBlank()) {
-            user.setPassword(request.getPassword());
-        }
-
-        user.setMobileNumber(request.getMobileNumber());
-        user.setRole(request.getRole());
-
-        if (request.getEnabled() != null) {
-            user.setEnabled(request.getEnabled());
-        }
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

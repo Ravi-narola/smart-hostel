@@ -22,6 +22,10 @@ public interface RoomService {
 
     List<Room> getRoomsByMinimumCapacity(Integer capacity);
 
+    Room assignStudent(String roomNumber);
+
+    Room releaseStudent(String roomNumber);
+
     Room updateRoom(Long id, Room room);
 
     void deleteRoom(Long id);

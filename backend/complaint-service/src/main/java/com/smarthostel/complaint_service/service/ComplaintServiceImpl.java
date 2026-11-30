@@ -14,7 +14,8 @@ public class ComplaintServiceImpl implements ComplaintService {
     private final ComplaintRepository complaintRepository;
 
     @Override
-    public Complaint createComplaint(Complaint complaint) {
+    public Complaint createComplaint(
+            Complaint complaint) {
 
         if (complaint.getPriority() == null ||
                 complaint.getPriority().isBlank()) {
@@ -37,7 +38,8 @@ public class ComplaintServiceImpl implements ComplaintService {
         return complaintRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException(
-                                "Complaint not found with id: " + id
+                                "Complaint not found with id: "
+                                        + id
                         ));
     }
 
@@ -50,39 +52,45 @@ public class ComplaintServiceImpl implements ComplaintService {
     public List<Complaint> getComplaintsByStudentId(
             Long studentId) {
 
-        return complaintRepository.findByStudentId(studentId);
+        return complaintRepository
+                .findByStudentId(studentId);
     }
 
     @Override
     public List<Complaint> getComplaintsByStatus(
             String status) {
 
-        return complaintRepository.findByStatus(status);
+        return complaintRepository
+                .findByStatus(status);
     }
 
     @Override
     public List<Complaint> getComplaintsByCategory(
             String category) {
 
-        return complaintRepository.findByCategory(category);
+        return complaintRepository
+                .findByCategory(category);
     }
 
     @Override
     public List<Complaint> getComplaintsByPriority(
             String priority) {
 
-        return complaintRepository.findByPriority(priority);
+        return complaintRepository
+                .findByPriority(priority);
     }
 
     @Override
     public List<Complaint> getComplaintsByAssignedTo(
             String assignedTo) {
 
-        return complaintRepository.findByAssignedTo(assignedTo);
+        return complaintRepository
+                .findByAssignedTo(assignedTo);
     }
 
     @Override
-    public List<Complaint> getComplaintsByStudentAndStatus(
+    public List<Complaint>
+    getComplaintsByStudentAndStatus(
             Long studentId,
             String status) {
 
@@ -94,7 +102,8 @@ public class ComplaintServiceImpl implements ComplaintService {
     }
 
     @Override
-    public List<Complaint> getComplaintsByStudentAndCategory(
+    public List<Complaint>
+    getComplaintsByStudentAndCategory(
             Long studentId,
             String category) {
 
@@ -157,5 +166,20 @@ public class ComplaintServiceImpl implements ComplaintService {
                 getComplaintById(id);
 
         complaintRepository.delete(complaint);
+    }
+
+    @Override
+    public void deleteAllByStudentId(
+            Long studentId) {
+
+        List<Complaint> complaints =
+                complaintRepository
+                        .findByStudentId(studentId);
+
+        if (!complaints.isEmpty()) {
+            complaintRepository.deleteAll(
+                    complaints
+            );
+        }
     }
 }

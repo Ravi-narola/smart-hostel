@@ -37,6 +37,12 @@ public class RoomServiceImpl implements RoomService {
             room.setStatus("AVAILABLE");
         }
 
+        validateStatus(room.getStatus());
+
+        if (room.getOccupiedBeds() >= room.getCapacity()) {
+            room.setStatus("OCCUPIED");
+        }
+
         return roomRepository.save(room);
     }
 
@@ -95,12 +101,110 @@ public class RoomServiceImpl implements RoomService {
                 .findByCapacityGreaterThanEqual(capacity);
     }
 
+    /**
+     * Assign one student to the selected room.
+     *
+     * Only AVAILABLE rooms can be assigned.
+     */
+    @Override
+    public Room assignStudent(
+            String roomNumber) {
+
+        Room room =
+                getRoomByNumber(roomNumber);
+
+        if (!"AVAILABLE".equalsIgnoreCase(
+                room.getStatus())) {
+
+            throw new RuntimeException(
+                    "Room " + roomNumber
+                            + " is not available. Current status: "
+                            + room.getStatus()
+            );
+        }
+
+        if (room.getOccupiedBeds() == null) {
+            room.setOccupiedBeds(0);
+        }
+
+        if (room.getOccupiedBeds()
+                >= room.getCapacity()) {
+
+            throw new RuntimeException(
+                    "Room " + roomNumber
+                            + " is full"
+            );
+        }
+
+        room.setOccupiedBeds(
+                room.getOccupiedBeds() + 1
+        );
+
+        if (room.getOccupiedBeds()
+                >= room.getCapacity()) {
+
+            room.setStatus("OCCUPIED");
+
+        } else {
+
+            room.setStatus("AVAILABLE");
+        }
+
+        return roomRepository.save(room);
+    }
+
+    /**
+     * Release one student from the selected room.
+     *
+     * When a student is deleted, this method reduces
+     * the occupied bed count by one.
+     */
+    @Override
+    public Room releaseStudent(
+            String roomNumber) {
+
+        Room room =
+                getRoomByNumber(roomNumber);
+
+        if (room.getOccupiedBeds() == null ||
+                room.getOccupiedBeds() <= 0) {
+
+            throw new RuntimeException(
+                    "Room " + roomNumber
+                            + " has no occupied beds to release"
+            );
+        }
+
+        room.setOccupiedBeds(
+                room.getOccupiedBeds() - 1
+        );
+
+        /*
+         * If at least one bed becomes available,
+         * mark room AVAILABLE.
+         *
+         * We only change status from OCCUPIED.
+         * Maintenance and RESERVED should remain
+         * unchanged.
+         */
+        if (room.getOccupiedBeds()
+                < room.getCapacity()
+                && "OCCUPIED".equalsIgnoreCase(
+                        room.getStatus())) {
+
+            room.setStatus("AVAILABLE");
+        }
+
+        return roomRepository.save(room);
+    }
+
     @Override
     public Room updateRoom(
             Long id,
             Room room) {
 
-        Room existingRoom = getRoomById(id);
+        Room existingRoom =
+                getRoomById(id);
 
         if (!existingRoom.getRoomNumber()
                 .equals(room.getRoomNumber())
@@ -114,6 +218,21 @@ public class RoomServiceImpl implements RoomService {
         }
 
         validateRoom(room);
+
+        if (room.getStatus() == null ||
+                room.getStatus().isBlank()) {
+
+            room.setStatus("AVAILABLE");
+        }
+
+        // FIXED: getStatus() instead of getStatus
+        validateStatus(room.getStatus());
+
+        if (room.getOccupiedBeds()
+                >= room.getCapacity()) {
+
+            room.setStatus("OCCUPIED");
+        }
 
         existingRoom.setRoomNumber(
                 room.getRoomNumber()
@@ -149,20 +268,36 @@ public class RoomServiceImpl implements RoomService {
     @Override
     public void deleteRoom(Long id) {
 
-        Room room = getRoomById(id);
+        Room room =
+                getRoomById(id);
 
         roomRepository.delete(room);
     }
 
+    /**
+     * Validate room data.
+     */
     private void validateRoom(Room room) {
 
-        if (room.getFloor() < 0) {
+        if (room.getRoomNumber() == null ||
+                room.getRoomNumber().isBlank()) {
+
+            throw new RuntimeException(
+                    "Room number is required"
+            );
+        }
+
+        if (room.getFloor() == null ||
+                room.getFloor() < 0) {
+
             throw new RuntimeException(
                     "Floor cannot be negative"
             );
         }
 
-        if (room.getCapacity() <= 0) {
+        if (room.getCapacity() == null ||
+                room.getCapacity() <= 0) {
+
             throw new RuntimeException(
                     "Capacity must be greater than zero"
             );
@@ -173,6 +308,7 @@ public class RoomServiceImpl implements RoomService {
         }
 
         if (room.getOccupiedBeds() < 0) {
+
             throw new RuntimeException(
                     "Occupied beds cannot be negative"
             );
@@ -183,6 +319,23 @@ public class RoomServiceImpl implements RoomService {
 
             throw new RuntimeException(
                     "Occupied beds cannot exceed room capacity"
+            );
+        }
+    }
+
+    /**
+     * Only these four room statuses are allowed.
+     */
+    private void validateStatus(String status) {
+
+        if (!"AVAILABLE".equalsIgnoreCase(status)
+                && !"OCCUPIED".equalsIgnoreCase(status)
+                && !"MAINTENANCE".equalsIgnoreCase(status)
+                && !"RESERVED".equalsIgnoreCase(status)) {
+
+            throw new RuntimeException(
+                    "Invalid room status. Allowed statuses: "
+                            + "AVAILABLE, OCCUPIED, MAINTENANCE, RESERVED"
             );
         }
     }

@@ -108,7 +108,8 @@ public class LeaveServiceImpl implements LeaveService {
             Long id,
             Leave leave) {
 
-        Leave existingLeave = getLeaveById(id);
+        Leave existingLeave =
+                getLeaveById(id);
 
         if (leave.getFromDate().isAfter(leave.getToDate())) {
             throw new RuntimeException(
@@ -138,13 +139,33 @@ public class LeaveServiceImpl implements LeaveService {
             );
         }
 
-        existingLeave.setStudentId(leave.getStudentId());
-        existingLeave.setFromDate(leave.getFromDate());
-        existingLeave.setToDate(leave.getToDate());
-        existingLeave.setLeaveType(leave.getLeaveType());
-        existingLeave.setReason(leave.getReason());
-        existingLeave.setStatus(leave.getStatus());
-        existingLeave.setRemarks(leave.getRemarks());
+        existingLeave.setStudentId(
+                leave.getStudentId()
+        );
+
+        existingLeave.setFromDate(
+                leave.getFromDate()
+        );
+
+        existingLeave.setToDate(
+                leave.getToDate()
+        );
+
+        existingLeave.setLeaveType(
+                leave.getLeaveType()
+        );
+
+        existingLeave.setReason(
+                leave.getReason()
+        );
+
+        existingLeave.setStatus(
+                leave.getStatus()
+        );
+
+        existingLeave.setRemarks(
+                leave.getRemarks()
+        );
 
         return leaveRepository.save(existingLeave);
     }
@@ -152,8 +173,20 @@ public class LeaveServiceImpl implements LeaveService {
     @Override
     public void deleteLeave(Long id) {
 
-        Leave leave = getLeaveById(id);
+        Leave leave =
+                getLeaveById(id);
 
         leaveRepository.delete(leave);
+    }
+
+    @Override
+    public void deleteAllByStudentId(Long studentId) {
+
+        List<Leave> leaves =
+                leaveRepository.findByStudentId(studentId);
+
+        if (!leaves.isEmpty()) {
+            leaveRepository.deleteAll(leaves);
+        }
     }
 }

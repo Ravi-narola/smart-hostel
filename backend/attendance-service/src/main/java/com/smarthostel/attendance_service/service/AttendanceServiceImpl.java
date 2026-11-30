@@ -15,8 +15,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     private final AttendanceRepository attendanceRepository;
 
     @Override
-    public Attendance createAttendance(
-            Attendance attendance) {
+    public Attendance createAttendance(Attendance attendance) {
 
         if (attendanceRepository
                 .existsByStudentIdAndAttendanceDate(
@@ -73,8 +72,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     @Override
-    public List<Attendance>
-    getAttendanceByStudentAndDateRange(
+    public List<Attendance> getAttendanceByStudentAndDateRange(
             Long studentId,
             LocalDate startDate,
             LocalDate endDate) {
@@ -141,5 +139,16 @@ public class AttendanceServiceImpl implements AttendanceService {
                 getAttendanceById(id);
 
         attendanceRepository.delete(attendance);
+    }
+
+    @Override
+    public void deleteAllByStudentId(Long studentId) {
+
+        List<Attendance> attendanceList =
+                attendanceRepository.findByStudentId(studentId);
+
+        if (!attendanceList.isEmpty()) {
+            attendanceRepository.deleteAll(attendanceList);
+        }
     }
 }

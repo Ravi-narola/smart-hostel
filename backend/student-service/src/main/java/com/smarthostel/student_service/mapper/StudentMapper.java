@@ -9,6 +9,11 @@ import org.springframework.stereotype.Component;
 public class StudentMapper {
 
     public Student toEntity(StudentRequest request) {
+
+        if (request == null) {
+            return null;
+        }
+
         return Student.builder()
                 .studentId(request.getStudentId())
                 .firstName(request.getFirstName())
@@ -24,10 +29,17 @@ public class StudentMapper {
                 .city(request.getCity())
                 .state(request.getState())
                 .status(request.getStatus())
+                .team(request.getTeam())
+                .roomNumber(request.getRoomNumber())
                 .build();
     }
 
     public StudentResponse toResponse(Student student) {
+
+        if (student == null) {
+            return null;
+        }
+
         return StudentResponse.builder()
                 .id(student.getId())
                 .studentId(student.getStudentId())
@@ -44,12 +56,21 @@ public class StudentMapper {
                 .city(student.getCity())
                 .state(student.getState())
                 .status(student.getStatus())
+                .team(student.getTeam())
+                .roomNumber(student.getRoomNumber())
                 .createdAt(student.getCreatedAt())
                 .updatedAt(student.getUpdatedAt())
                 .build();
     }
 
-    public void updateEntity(Student student, StudentRequest request) {
+    public void updateEntity(
+            StudentRequest request,
+            Student student) {
+
+        if (request == null || student == null) {
+            return;
+        }
+
         student.setStudentId(request.getStudentId());
         student.setFirstName(request.getFirstName());
         student.setLastName(request.getLastName());
@@ -64,5 +85,7 @@ public class StudentMapper {
         student.setCity(request.getCity());
         student.setState(request.getState());
         student.setStatus(request.getStatus());
+        student.setTeam(request.getTeam());
+        student.setRoomNumber(request.getRoomNumber());
     }
 }

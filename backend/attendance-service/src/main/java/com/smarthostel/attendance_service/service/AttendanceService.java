@@ -29,4 +29,6 @@ public interface AttendanceService {
     );
 
     void deleteAttendance(Long id);
+
+    void deleteAllByStudentId(Long studentId);
 }

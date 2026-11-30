@@ -123,11 +123,15 @@ public class FeeController {
     public ResponseEntity<List<FeeResponse>>
     getFeesByDueDateRange(
             @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
             LocalDate startDate,
 
             @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
             LocalDate endDate) {
 
         return ResponseEntity.ok(
@@ -148,11 +152,15 @@ public class FeeController {
             @PathVariable Long studentId,
 
             @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
             LocalDate startDate,
 
             @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
             LocalDate endDate) {
 
         return ResponseEntity.ok(
@@ -188,6 +196,15 @@ public class FeeController {
             @PathVariable Long id) {
 
         feeService.deleteFee(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/student/{studentId}")
+    public ResponseEntity<Void> deleteAllByStudentId(
+            @PathVariable Long studentId) {
+
+        feeService.deleteAllByStudentId(studentId);
 
         return ResponseEntity.noContent().build();
     }

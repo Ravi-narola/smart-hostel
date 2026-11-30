@@ -38,4 +38,6 @@ public interface FeeService {
     Fee updateFee(Long id, Fee fee);
 
     void deleteFee(Long id);
+
+    void deleteAllByStudentId(Long studentId);
 }

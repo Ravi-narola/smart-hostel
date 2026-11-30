@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * User management. Access: ADMIN / WARDEN (or student-service through
+ * the internal secret). Responses never contain the password.
+ */
 @RestController
 @RequestMapping("/api/auth/users")
 @RequiredArgsConstructor
@@ -21,16 +25,14 @@ public class AuthController {
     private final AuthService authService;
     private final UserMapper userMapper;
 
-    @PostMapping
-    public ResponseEntity<UserResponse> createUser(
-            @Valid @RequestBody UserRequest request) {
-
-        User user = userMapper.toEntity(request);
-        User savedUser = authService.createUser(user);
-
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(userMapper.toResponse(savedUser));
+    @GetMapping
+    public ResponseEntity<List<UserResponse>> getAllUsers() {
+        return ResponseEntity.ok(
+                authService.getAllUsers()
+                        .stream()
+                        .map(userMapper::toResponse)
+                        .toList()
+        );
     }
 
     @GetMapping("/{id}")
@@ -38,36 +40,34 @@ public class AuthController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-                userMapper.toResponse(
-                        authService.getUserById(id)));
-    }
-
-    @GetMapping
-    public ResponseEntity<List<UserResponse>> getAllUsers() {
-
-        return ResponseEntity.ok(
-                authService.getAllUsers()
-                        .stream()
-                        .map(userMapper::toResponse)
-                        .toList());
+                userMapper.toResponse(authService.getUserById(id)));
     }
 
     @GetMapping("/username/{username}")
-    public ResponseEntity<UserResponse> getByUsername(
+    public ResponseEntity<UserResponse> getUserByUsername(
             @PathVariable String username) {
 
         return ResponseEntity.ok(
-                userMapper.toResponse(
-                        authService.getUserByUsername(username)));
+                userMapper.toResponse(authService.getUserByUsername(username)));
     }
 
     @GetMapping("/email/{email}")
-    public ResponseEntity<UserResponse> getByEmail(
+    public ResponseEntity<UserResponse> getUserByEmail(
             @PathVariable String email) {
 
         return ResponseEntity.ok(
-                userMapper.toResponse(
-                        authService.getUserByEmail(email)));
+                userMapper.toResponse(authService.getUserByEmail(email)));
+    }
+
+    @PostMapping
+    public ResponseEntity<UserResponse> createUser(
+            @Valid @RequestBody UserRequest request) {
+
+        User created = authService.createUser(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(userMapper.toResponse(created));
     }
 
     @PutMapping("/{id}")
@@ -75,19 +75,25 @@ public class AuthController {
             @PathVariable Long id,
             @Valid @RequestBody UserRequest request) {
 
-        User user = userMapper.toEntity(request);
-
-        User updatedUser = authService.updateUser(id, user);
-
         return ResponseEntity.ok(
-                userMapper.toResponse(updatedUser));
+                userMapper.toResponse(authService.updateUser(id, request)));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteUser(
-            @PathVariable Long id) {
+    public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
 
         authService.deleteUser(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/username/{username}")
+    public ResponseEntity<Void> deleteUserByUsername(
+            @PathVariable String username) {
+
+        User user = authService.getUserByUsername(username);
+
+        authService.deleteUser(user.getId());
 
         return ResponseEntity.noContent().build();
     }

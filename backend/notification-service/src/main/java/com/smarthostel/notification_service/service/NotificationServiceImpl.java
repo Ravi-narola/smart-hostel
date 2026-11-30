@@ -154,4 +154,17 @@ public class NotificationServiceImpl
 
         notificationRepository.delete(notification);
     }
+
+    @Override
+    public void deleteAllByUserId(Long userId) {
+
+        List<Notification> notifications =
+                notificationRepository.findByUserId(userId);
+
+        if (!notifications.isEmpty()) {
+            notificationRepository.deleteAll(
+                    notifications
+            );
+        }
+    }
 }

@@ -118,16 +118,45 @@ public class FeeServiceImpl implements FeeService {
 
         validateFee(fee);
 
-        existingFee.setStudentId(fee.getStudentId());
-        existingFee.setAmount(fee.getAmount());
-        existingFee.setPaidAmount(fee.getPaidAmount());
-        existingFee.setFeeType(fee.getFeeType());
-        existingFee.setDueDate(fee.getDueDate());
-        existingFee.setPaymentDate(fee.getPaymentDate());
-        existingFee.setStatus(fee.getStatus());
-        existingFee.setPaymentMethod(fee.getPaymentMethod());
-        existingFee.setTransactionId(fee.getTransactionId());
-        existingFee.setRemarks(fee.getRemarks());
+        existingFee.setStudentId(
+                fee.getStudentId()
+        );
+
+        existingFee.setAmount(
+                fee.getAmount()
+        );
+
+        existingFee.setPaidAmount(
+                fee.getPaidAmount()
+        );
+
+        existingFee.setFeeType(
+                fee.getFeeType()
+        );
+
+        existingFee.setDueDate(
+                fee.getDueDate()
+        );
+
+        existingFee.setPaymentDate(
+                fee.getPaymentDate()
+        );
+
+        existingFee.setStatus(
+                fee.getStatus()
+        );
+
+        existingFee.setPaymentMethod(
+                fee.getPaymentMethod()
+        );
+
+        existingFee.setTransactionId(
+                fee.getTransactionId()
+        );
+
+        existingFee.setRemarks(
+                fee.getRemarks()
+        );
 
         calculateFeeAmounts(existingFee);
 
@@ -142,10 +171,22 @@ public class FeeServiceImpl implements FeeService {
         feeRepository.delete(fee);
     }
 
+    @Override
+    public void deleteAllByStudentId(Long studentId) {
+
+        List<Fee> fees =
+                feeRepository.findByStudentId(studentId);
+
+        if (!fees.isEmpty()) {
+            feeRepository.deleteAll(fees);
+        }
+    }
+
     private void validateFee(Fee fee) {
 
         if (fee.getAmount() == null ||
-                fee.getAmount().compareTo(BigDecimal.ZERO) < 0) {
+                fee.getAmount()
+                        .compareTo(BigDecimal.ZERO) < 0) {
 
             throw new RuntimeException(
                     "Amount cannot be negative"
@@ -184,17 +225,24 @@ public class FeeServiceImpl implements FeeService {
                 amount.subtract(paidAmount);
 
         fee.setPaidAmount(paidAmount);
-        fee.setPendingAmount(pendingAmount);
 
-        if (pendingAmount.compareTo(BigDecimal.ZERO) == 0) {
+        fee.setPendingAmount(
+                pendingAmount
+        );
+
+        if (pendingAmount.compareTo(
+                BigDecimal.ZERO) == 0) {
 
             fee.setStatus("PAID");
 
             if (fee.getPaymentDate() == null) {
-                fee.setPaymentDate(LocalDate.now());
+                fee.setPaymentDate(
+                        LocalDate.now()
+                );
             }
 
-        } else if (paidAmount.compareTo(BigDecimal.ZERO) > 0) {
+        } else if (paidAmount.compareTo(
+                BigDecimal.ZERO) > 0) {
 
             fee.setStatus("PARTIAL");
 

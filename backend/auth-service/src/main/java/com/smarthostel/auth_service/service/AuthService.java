@@ -1,22 +1,24 @@
 package com.smarthostel.auth_service.service;
 
+import com.smarthostel.auth_service.dto.UserRequest;
 import com.smarthostel.auth_service.entity.User;
 
 import java.util.List;
 
+/** User management (used by admin screen and by student-service). */
 public interface AuthService {
 
-    User createUser(User user);
+    User createUser(UserRequest request);
 
     User getUserById(Long id);
-
-    List<User> getAllUsers();
 
     User getUserByUsername(String username);
 
     User getUserByEmail(String email);
 
-    User updateUser(Long id, User user);
+    List<User> getAllUsers();
+
+    User updateUser(Long id, UserRequest request);
 
     void deleteUser(Long id);
 }

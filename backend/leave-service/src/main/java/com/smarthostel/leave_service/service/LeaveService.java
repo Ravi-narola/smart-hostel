@@ -30,4 +30,6 @@ public interface LeaveService {
     Leave updateLeave(Long id, Leave leave);
 
     void deleteLeave(Long id);
+
+    void deleteAllByStudentId(Long studentId);
 }

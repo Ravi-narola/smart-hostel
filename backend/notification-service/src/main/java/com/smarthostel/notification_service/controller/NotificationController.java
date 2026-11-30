@@ -190,4 +190,15 @@ public class NotificationController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @DeleteMapping("/user/{userId}")
+    public ResponseEntity<Void> deleteAllByUserId(
+            @PathVariable Long userId) {
+
+        notificationService.deleteAllByUserId(
+                userId
+        );
+
+        return ResponseEntity.noContent().build();
+    }
 }

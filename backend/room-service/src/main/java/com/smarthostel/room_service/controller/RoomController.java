@@ -25,7 +25,8 @@ public class RoomController {
     public ResponseEntity<RoomResponse> createRoom(
             @Valid @RequestBody RoomRequest request) {
 
-        Room room = roomMapper.toEntity(request);
+        Room room =
+                roomMapper.toEntity(request);
 
         Room savedRoom =
                 roomService.createRoom(room);
@@ -132,10 +133,14 @@ public class RoomController {
             @PathVariable Long id,
             @Valid @RequestBody RoomRequest request) {
 
-        Room room = roomMapper.toEntity(request);
+        Room room =
+                roomMapper.toEntity(request);
 
         Room updatedRoom =
-                roomService.updateRoom(id, room);
+                roomService.updateRoom(
+                        id,
+                        room
+                );
 
         return ResponseEntity.ok(
                 roomMapper.toResponse(updatedRoom)
@@ -149,5 +154,31 @@ public class RoomController {
         roomService.deleteRoom(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/assign/{roomNumber}")
+    public ResponseEntity<RoomResponse> assignStudent(
+            @PathVariable String roomNumber) {
+
+        return ResponseEntity.ok(
+                roomMapper.toResponse(
+                        roomService.assignStudent(
+                                roomNumber
+                        )
+                )
+        );
+    }
+
+    @PostMapping("/release/{roomNumber}")
+    public ResponseEntity<RoomResponse> releaseStudent(
+            @PathVariable String roomNumber) {
+
+        return ResponseEntity.ok(
+                roomMapper.toResponse(
+                        roomService.releaseStudent(
+                                roomNumber
+                        )
+                )
+        );
     }
 }

@@ -1,15 +1,18 @@
 package com.smarthostel.student_service.controller;
 
+import com.smarthostel.student_service.dto.BulkRegistrationResponse;
 import com.smarthostel.student_service.dto.StudentRequest;
 import com.smarthostel.student_service.dto.StudentResponse;
 import com.smarthostel.student_service.entity.Student;
 import com.smarthostel.student_service.mapper.StudentMapper;
+import com.smarthostel.student_service.service.BulkStudentRegistrationService;
 import com.smarthostel.student_service.service.StudentService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -18,62 +21,101 @@ import java.util.List;
 @RequiredArgsConstructor
 public class StudentController {
 
-        private final StudentService studentService;
-        private final StudentMapper studentMapper;
+    private final StudentService studentService;
 
-        @PostMapping
-        public ResponseEntity<StudentResponse> createStudent(
-                        @Valid @RequestBody StudentRequest request) {
+    private final StudentMapper studentMapper;
 
-                Student student = studentMapper.toEntity(request);
+    private final BulkStudentRegistrationService
+            bulkStudentRegistrationService;
 
-                Student savedStudent = studentService.createStudent(student);
+    @PostMapping
+    public ResponseEntity<StudentResponse> createStudent(
+            @Valid @RequestBody StudentRequest request) {
 
-                return ResponseEntity
-                                .status(HttpStatus.CREATED)
-                                .body(studentMapper.toResponse(savedStudent));
-        }
+        Student student =
+                studentMapper.toEntity(request);
 
-        @GetMapping("/{id}")
-        public ResponseEntity<StudentResponse> getStudentById(
-                        @PathVariable Long id) {
+        Student savedStudent =
+                studentService.createStudent(student);
 
-                Student student = studentService.getStudentById(id);
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(
+                        studentMapper.toResponse(
+                                savedStudent
+                        )
+                );
+    }
 
-                return ResponseEntity.ok(
-                                studentMapper.toResponse(student));
-        }
+    @GetMapping("/{id}")
+    public ResponseEntity<StudentResponse> getStudentById(
+            @PathVariable Long id) {
 
-        @GetMapping
-        public ResponseEntity<List<StudentResponse>> getAllStudents() {
+        Student student =
+                studentService.getStudentById(id);
 
-                List<StudentResponse> students = studentService.getAllStudents()
-                                .stream()
-                                .map(studentMapper::toResponse)
-                                .toList();
+        return ResponseEntity.ok(
+                studentMapper.toResponse(student)
+        );
+    }
 
-                return ResponseEntity.ok(students);
-        }
+    @GetMapping
+    public ResponseEntity<List<StudentResponse>>
+    getAllStudents() {
 
-        @PutMapping("/{id}")
-        public ResponseEntity<StudentResponse> updateStudent(
-                        @PathVariable Long id,
-                        @Valid @RequestBody StudentRequest request) {
+        List<StudentResponse> students =
+                studentService
+                        .getAllStudents()
+                        .stream()
+                        .map(studentMapper::toResponse)
+                        .toList();
 
-                Student student = studentMapper.toEntity(request);
+        return ResponseEntity.ok(students);
+    }
 
-                Student updatedStudent = studentService.updateStudent(id, student);
+    @PutMapping("/{id}")
+    public ResponseEntity<StudentResponse> updateStudent(
+            @PathVariable Long id,
+            @Valid @RequestBody StudentRequest request) {
 
-                return ResponseEntity.ok(
-                                studentMapper.toResponse(updatedStudent));
-        }
+        Student student =
+                studentMapper.toEntity(request);
 
-        @DeleteMapping("/{id}")
-        public ResponseEntity<Void> deleteStudent(
-                        @PathVariable Long id) {
+        Student updatedStudent =
+                studentService.updateStudent(
+                        id,
+                        student
+                );
 
-                studentService.deleteStudent(id);
+        return ResponseEntity.ok(
+                studentMapper.toResponse(
+                        updatedStudent
+                )
+        );
+    }
 
-                return ResponseEntity.noContent().build();
-        }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteStudent(
+            @PathVariable Long id) {
+
+        studentService.deleteStudent(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping(
+            value = "/bulk-register",
+            consumes = "multipart/form-data"
+    )
+    public ResponseEntity<BulkRegistrationResponse>
+    bulkRegisterStudents(
+            @RequestParam("file")
+            MultipartFile file) {
+
+        BulkRegistrationResponse response =
+                bulkStudentRegistrationService
+                        .importStudents(file);
+
+        return ResponseEntity.ok(response);
+    }
 }

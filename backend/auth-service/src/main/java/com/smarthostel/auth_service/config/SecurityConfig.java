@@ -1,27 +1,23 @@
 package com.smarthostel.auth_service.config;
 
-import com.smarthostel.auth_service.entity.User;
-import com.smarthostel.auth_service.repository.UserRepository;
-import lombok.RequiredArgsConstructor;
+import com.smarthostel.auth_service.security.JwtAuthenticationFilter;
+import com.smarthostel.auth_service.security.JwtService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-
-import java.util.List;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
-@RequiredArgsConstructor
+@EnableWebSecurity
 public class SecurityConfig {
-
-    private final UserRepository userRepository;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -29,65 +25,63 @@ public class SecurityConfig {
     }
 
     @Bean
-    public UserDetailsService userDetailsService() {
-
-        return username -> {
-
-            User user = userRepository.findByUsername(username)
-                    .orElseThrow(() ->
-                            new UsernameNotFoundException(
-                                    "User not found: " + username));
-
-            String role = user.getRole();
-
-            if (role == null || role.isBlank()) {
-                role = "USER";
-            }
-
-            return org.springframework.security.core.userdetails.User
-                    .withUsername(user.getUsername())
-                    .password(user.getPassword())
-                    .authorities(
-                            new SimpleGrantedAuthority(
-                                    "ROLE_" + role.toUpperCase()
-                            )
-                    )
-                    .disabled(!Boolean.TRUE.equals(user.getEnabled()))
-                    .build();
-        };
-    }
-
-    @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+            HttpSecurity http,
+            JwtService jwtService,
+            @Value("${app.internal.secret}") String internalSecret)
+            throws Exception {
+
+        JwtAuthenticationFilter jwtFilter =
+                new JwtAuthenticationFilter(jwtService, internalSecret);
 
         http
-                .csrf(AbstractHttpConfigurer::disable)
+                .csrf(csrf -> csrf.disable())
 
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(
-                                SessionCreationPolicy.STATELESS
-                        )
-                )
+                .sessionManagement(sm -> sm
+                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // User registration
+                        // Public: login, register, forgot / reset password
                         .requestMatchers(
-                                "/api/auth/users"
+                                HttpMethod.POST,
+                                "/api/auth/login",
+                                "/api/auth/register",
+                                "/api/auth/forgot-password",
+                                "/api/auth/reset-password"
                         ).permitAll()
 
-                        // Actuator
-                        .requestMatchers(
-                                "/actuator/**"
-                        ).permitAll()
+                        .requestMatchers("/actuator/**").permitAll()
 
-                        // Everything else requires authentication
+                        // User management: ADMIN / WARDEN only
+                        // (student-service is allowed through X-Internal-Secret)
+                        .requestMatchers(
+                                "/api/auth/users",
+                                "/api/auth/users/**"
+                        ).hasAnyRole("ADMIN", "WARDEN")
+
                         .anyRequest().authenticated()
                 )
 
-                // HTTP Basic authentication
-                .httpBasic(httpBasic -> {});
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, e) -> {
+                            response.setStatus(401);
+                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            response.getWriter().write(
+                                    "{\"status\":401,\"message\":\"Please login to continue\"}");
+                        })
+                        .accessDeniedHandler((request, response, e) -> {
+                            response.setStatus(403);
+                            response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            response.getWriter().write(
+                                    "{\"status\":403,\"message\":\"You do not have permission to do this\"}");
+                        })
+                )
+
+                .addFilterBefore(
+                        jwtFilter,
+                        UsernamePasswordAuthenticationFilter.class
+                );
 
         return http.build();
     }

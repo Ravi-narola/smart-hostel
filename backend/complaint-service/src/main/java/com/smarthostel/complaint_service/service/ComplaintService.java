@@ -38,4 +38,6 @@ public interface ComplaintService {
     );
 
     void deleteComplaint(Long id);
+
+    void deleteAllByStudentId(Long studentId);
 }

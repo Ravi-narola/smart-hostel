@@ -48,7 +48,8 @@ public class ComplaintController {
 
         return ResponseEntity.ok(
                 complaintMapper.toResponse(
-                        complaintService.getComplaintById(id)
+                        complaintService
+                                .getComplaintById(id)
                 )
         );
     }
@@ -58,7 +59,8 @@ public class ComplaintController {
     getAllComplaints() {
 
         return ResponseEntity.ok(
-                complaintService.getAllComplaints()
+                complaintService
+                        .getAllComplaints()
                         .stream()
                         .map(complaintMapper::toResponse)
                         .toList()
@@ -72,7 +74,9 @@ public class ComplaintController {
 
         return ResponseEntity.ok(
                 complaintService
-                        .getComplaintsByStudentId(studentId)
+                        .getComplaintsByStudentId(
+                                studentId
+                        )
                         .stream()
                         .map(complaintMapper::toResponse)
                         .toList()
@@ -128,14 +132,18 @@ public class ComplaintController {
 
         return ResponseEntity.ok(
                 complaintService
-                        .getComplaintsByAssignedTo(assignedTo)
+                        .getComplaintsByAssignedTo(
+                                assignedTo
+                        )
                         .stream()
                         .map(complaintMapper::toResponse)
                         .toList()
         );
     }
 
-    @GetMapping("/student/{studentId}/status/{status}")
+    @GetMapping(
+            "/student/{studentId}/status/{status}"
+    )
     public ResponseEntity<List<ComplaintResponse>>
     getComplaintsByStudentAndStatus(
             @PathVariable Long studentId,
@@ -153,7 +161,9 @@ public class ComplaintController {
         );
     }
 
-    @GetMapping("/student/{studentId}/category/{category}")
+    @GetMapping(
+            "/student/{studentId}/category/{category}"
+    )
     public ResponseEntity<List<ComplaintResponse>>
     getComplaintsByStudentAndCategory(
             @PathVariable Long studentId,
@@ -198,6 +208,17 @@ public class ComplaintController {
             @PathVariable Long id) {
 
         complaintService.deleteComplaint(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/student/{studentId}")
+    public ResponseEntity<Void> deleteAllByStudentId(
+            @PathVariable Long studentId) {
+
+        complaintService.deleteAllByStudentId(
+                studentId
+        );
 
         return ResponseEntity.noContent().build();
     }

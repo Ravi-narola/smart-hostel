@@ -27,14 +27,17 @@ public class LeaveController {
     public ResponseEntity<LeaveResponse> createLeave(
             @Valid @RequestBody LeaveRequest request) {
 
-        Leave leave = leaveMapper.toEntity(request);
+        Leave leave =
+                leaveMapper.toEntity(request);
 
         Leave savedLeave =
                 leaveService.createLeave(leave);
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(leaveMapper.toResponse(savedLeave));
+                .body(
+                        leaveMapper.toResponse(savedLeave)
+                );
     }
 
     @GetMapping("/{id}")
@@ -110,11 +113,15 @@ public class LeaveController {
     public ResponseEntity<List<LeaveResponse>>
     getLeavesByDateRange(
             @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
             LocalDate startDate,
 
             @RequestParam
-            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            @DateTimeFormat(
+                    iso = DateTimeFormat.ISO.DATE
+            )
             LocalDate endDate) {
 
         return ResponseEntity.ok(
@@ -135,7 +142,8 @@ public class LeaveController {
             @PathVariable Long id,
             @Valid @RequestBody LeaveRequest request) {
 
-        Leave leave = leaveMapper.toEntity(request);
+        Leave leave =
+                leaveMapper.toEntity(request);
 
         Leave updatedLeave =
                 leaveService.updateLeave(
@@ -153,6 +161,15 @@ public class LeaveController {
             @PathVariable Long id) {
 
         leaveService.deleteLeave(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/student/{studentId}")
+    public ResponseEntity<Void> deleteAllByStudentId(
+            @PathVariable Long studentId) {
+
+        leaveService.deleteAllByStudentId(studentId);
 
         return ResponseEntity.noContent().build();
     }

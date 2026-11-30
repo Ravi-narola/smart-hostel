@@ -32,6 +32,8 @@ public class RequestFilter implements GlobalFilter, Ordered {
                 exchange.getRequest()
                         .mutate()
                         .header(REQUEST_ID, requestId)
+                        // never let outside callers fake a service-to-service call
+                        .headers(h -> h.remove("X-Internal-Secret"))
                         .build();
 
         ServerWebExchange updatedExchange =

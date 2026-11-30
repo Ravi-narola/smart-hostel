@@ -43,4 +43,6 @@ public interface NotificationService {
     );
 
     void deleteNotification(Long id);
+
+    void deleteAllByUserId(Long userId);
 }

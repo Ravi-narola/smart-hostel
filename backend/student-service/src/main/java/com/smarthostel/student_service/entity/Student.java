@@ -65,6 +65,12 @@ public class Student {
     @Column(nullable = false, length = 20)
     private String status;
 
+    @Column(length = 30)
+    private String team;
+
+    @Column(length = 30)
+    private String roomNumber;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -72,6 +78,7 @@ public class Student {
 
     @PrePersist
     protected void onCreate() {
+
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
 

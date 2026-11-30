@@ -1,10 +1,14 @@
 package com.smarthostel.student_service.dto;
 
+import java.time.LocalDate;
+
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import lombok.*;
-
-import java.time.LocalDate;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -27,13 +31,26 @@ public class StudentRequest {
     private String email;
 
     private String mobileNumber;
+
     private String gender;
+
     private LocalDate dateOfBirth;
+
     private String course;
+
     private Integer semester;
+
     private LocalDate enrollmentDate;
+
     private String address;
+
     private String city;
+
     private String state;
+
     private String status;
+
+    private String team;
+
+    private String roomNumber;
 }
